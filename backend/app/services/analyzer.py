@@ -138,15 +138,9 @@ def demo_analysis(text):
 
 def analyze_request(text):
     sentences = split_sentences(text)
-    raw_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
-    api_key = raw_key
+    api_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     mode = "DEMO_RULES"
     if api_key:
-        if not api_key.startswith("AIza"):
-            raise ValueError(
-                "GEMINI_API_KEY does not appear to be a valid Google AI Studio API key (expected key starting with 'AIza'). "
-                "Generate one at https://aistudio.google.com/apikey and set it in backend/.env or Vercel Environment Variables."
-            )
         client = genai.Client(api_key=api_key)
         model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
         prompt = SYSTEM_PROMPT + "\n\nORIGINAL REQUEST:\n" + text + "\n\nSOURCE SENTENCES:\n" + json.dumps(sentences, ensure_ascii=False)
