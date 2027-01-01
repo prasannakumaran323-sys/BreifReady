@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Activity, AlertTriangle, ArrowRight, Check, CheckCircle2, ClipboardList, Download, FileText, FolderClock, HelpCircle, Image as ImageIcon, LayoutDashboard, LoaderCircle, Menu, Plus, Printer, Search, ShieldCheck, Sparkles, Target, Trash2, X } from 'lucide-react'
 
-const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '')
+const API = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '')
 const sample = "I want to build a food delivery application where customers can order food from restaurants. It should have a simple interface and allow users to track their orders. I need the application soon. It should work on mobile devices. The payment system should be secure."
 
 function App() {

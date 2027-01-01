@@ -14,6 +14,9 @@ os.environ.setdefault("BRIEFREADY_DB_PATH", "/tmp/briefready.db")
 
 from app.main import app  # noqa: E402
 
+# Replace FastAPI root JSON health route with SPA index.html on unified Vercel deploy
+app.router.routes = [r for r in app.router.routes if getattr(r, "path", None) != "/"]
+
 if os.path.isdir(os.path.join(DIST, "assets")):
     app.mount("/assets", StaticFiles(directory=os.path.join(DIST, "assets")), name="assets")
 if os.path.isdir(os.path.join(DIST, "brand")):
