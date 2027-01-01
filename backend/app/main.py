@@ -63,6 +63,8 @@ def api_health():
         db_ok = False
     raw_key = os.getenv("GEMINI_API_KEY", "").strip().strip('"').strip("'")
     ai_configured = bool(raw_key)
+    cf_account_set = bool((os.getenv("CLOUDFLARE_ACCOUNT_ID") or os.getenv("CF_ACCOUNT_ID") or "").strip())
+    cf_token_set = bool((os.getenv("CLOUDFLARE_API_TOKEN") or os.getenv("CF_API_TOKEN") or "").strip())
     return {
         "status": "ok" if db_ok else "degraded",
         "version": "0.3.0",
@@ -70,6 +72,9 @@ def api_health():
         "ai_provider": "GEMINI_AI" if ai_configured else "DEMO_RULES",
         "ai_configured": ai_configured,
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite",
+        "cloudflare_account_id_set": cf_account_set,
+        "cloudflare_api_token_set": cf_token_set,
+        "cloudflare_configured": cf_account_set and cf_token_set,
     }
 
 
