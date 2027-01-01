@@ -180,6 +180,21 @@ def analyze_request(text):
             "source_quote": quote if status == "VERIFIED" else None,
             "evidence_status": status
         })
+    raw_contradictions = raw.get("possible_contradictions") or []
+    norm_contradictions = []
+    for item in raw_contradictions:
+        if isinstance(item, str) and item.strip():
+            norm_contradictions.append(item.strip())
+        elif isinstance(item, dict):
+            text_val = item.get("contradiction") or item.get("description") or item.get("summary") or item.get("issue") or ""
+            detail_val = item.get("explanation") or item.get("reason") or item.get("details") or ""
+            combined = f"{text_val} — {detail_val}".strip(" —") if (text_val and detail_val) else (str(text_val or detail_val).strip())
+            if combined:
+                norm_contradictions.append(combined)
+            else:
+                norm_contradictions.append(json.dumps(item, ensure_ascii=False))
+    raw["possible_contradictions"] = norm_contradictions
+
     raw["requirements"] = cleaned
     raw["source_sentences"] = sentences
     raw["mode"] = mode
