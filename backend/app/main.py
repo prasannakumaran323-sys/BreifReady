@@ -24,7 +24,7 @@ from app.services.db import (
     update_project_answers,
     update_project_brief,
 )
-from app.services.images import build_image_result
+from app.services.images import generate_cloudflare_image
 
 load_dotenv()
 init_db()
@@ -154,13 +154,14 @@ def remove_project(project_id: str):
 
 @app.post("/api/images/generate")
 def generate_image(payload: ImageGenerateRequest):
-    img = build_image_result(payload.prompt, payload.width, payload.height)
-    saved = save_image(img["prompt"], img["image_url"], img["provider"], payload.project_id)
-    return {
-        **saved,
-        "model": img["model"],
-        "pollinations_key_configured": img["pollinations_key_configured"],
-    }
+    try:
+        img = generate_cloudflare_image(payload.prompt)
+        saved = save_image(img["prompt"], img["image_url"], img["provider"], payload.project_id)
+        return {**saved, "model": img["model"]}
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 @app.get("/api/images")
