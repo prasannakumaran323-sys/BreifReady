@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="BriefReady Clarity Mark (Reversed)">
+  <path d="M12 12H36L28 20H20V44H44V36L52 28V52H12V12Z" fill="#F5F3ED"/>
+  <path d="M36 12H52V28L32 48L24 40L44 20H36V12Z" fill="#A8A0ED"/>
+  <rect x="20" y="20" width="8" height="8" fill="#111318"/>
+</svg>
