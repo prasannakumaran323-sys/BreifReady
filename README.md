@@ -73,7 +73,7 @@ Configure only inside `backend/.env` (never commit secrets or put API keys in fr
 
 ```env
 GEMINI_API_KEY=
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 GROQ_API_KEY=
 CF_ACCOUNT_ID=
 CF_API_TOKEN=

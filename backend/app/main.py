@@ -69,7 +69,7 @@ def api_health():
         "database": "connected" if db_ok else "error",
         "ai_provider": "GEMINI_AI" if ai_configured else "DEMO_RULES",
         "ai_configured": ai_configured,
-        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
+        "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite",
     }
 
 

@@ -142,7 +142,7 @@ def analyze_request(text):
     mode = "DEMO_RULES"
     if api_key:
         client = genai.Client(api_key=api_key)
-        model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
+        model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
         prompt = SYSTEM_PROMPT + "\n\nORIGINAL REQUEST:\n" + text + "\n\nSOURCE SENTENCES:\n" + json.dumps(sentences, ensure_ascii=False)
         response = client.models.generate_content(
             model=model,
