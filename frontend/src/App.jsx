@@ -2,6 +2,19 @@ import { useMemo, useState } from 'react'
 import { Activity, AlertTriangle, ArrowRight, Check, CheckCircle2, ClipboardList, Download, FileText, FolderClock, HelpCircle, Image as ImageIcon, LayoutDashboard, LoaderCircle, Menu, Plus, Printer, Search, ShieldCheck, Sparkles, Target, Trash2, X } from 'lucide-react'
 
 const API = import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8000' : '')
+
+function formatApiError(detail, fallback) {
+  if (!detail) return fallback
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    const msgs = detail.map(item => (typeof item === 'string' ? item : item?.msg || JSON.stringify(item))).filter(Boolean)
+    return msgs.length ? msgs.join('; ') : fallback
+  }
+  if (typeof detail === 'object') {
+    return detail.message || detail.detail || detail.error || fallback
+  }
+  return String(detail)
+}
 const sample = "I want to build a food delivery application where customers can order food from restaurants. It should have a simple interface and allow users to track their orders. I need the application soon. It should work on mobile devices. The payment system should be secure."
 
 function App() {
@@ -64,7 +77,7 @@ function App() {
     try {
       const res = await fetch(`${API}/api/images/generate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) })
       const d = await res.json()
-      if (!res.ok) throw new Error(d.detail || 'Image generation failed')
+      if (!res.ok) throw new Error(formatApiError(d.detail || d.error, 'Image generation failed'))
       setImages(prev => [d, ...prev]); setImgPrompt('')
     } catch(e) { setError(e.message) } finally { setImgBusy(false) }
   }
@@ -92,7 +105,7 @@ function App() {
     try {
       const res = await fetch(`${API}/api/analyze`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_text:request})})
       const data = await res.json()
-      if (!res.ok) throw new Error(data.detail || 'Analysis failed')
+      if (!res.ok) throw new Error(formatApiError(data.detail || data.error, 'Analysis failed'))
       setAnalysis(data); setAnswers({}); setGeneratedBrief(''); setEditedBrief(''); setBriefSaved(false)
       localStorage.setItem('briefready-analysis',JSON.stringify(data))
       localStorage.removeItem('briefready-answers')
@@ -112,7 +125,7 @@ function App() {
     try {
       const res = await fetch(`${API}/api/brief/generate`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({analysis,answers})})
       const data = await res.json()
-      if (!res.ok) throw new Error(data.detail || 'Brief generation failed')
+      if (!res.ok) throw new Error(formatApiError(data.detail || data.error, 'Brief generation failed'))
       setGeneratedBrief(data.markdown); setEditedBrief(''); setBriefSaved(true)
       localStorage.setItem('briefready-brief-generated', data.markdown)
       localStorage.removeItem('briefready-brief-edited')

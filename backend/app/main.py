@@ -156,7 +156,11 @@ def remove_project(project_id: str):
 def generate_image(payload: ImageGenerateRequest):
     img = build_image_result(payload.prompt, payload.width, payload.height)
     saved = save_image(img["prompt"], img["image_url"], img["provider"], payload.project_id)
-    return {**saved, "cloudflare_configured": img["cloudflare_configured"]}
+    return {
+        **saved,
+        "model": img["model"],
+        "pollinations_key_configured": img["pollinations_key_configured"],
+    }
 
 
 @app.get("/api/images")
