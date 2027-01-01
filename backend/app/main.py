@@ -30,19 +30,45 @@ load_dotenv()
 init_db()
 app = FastAPI(title="BriefReady API", version="0.2.0")
 
-origin = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+origins = [o.strip() for o in os.getenv("FRONTEND_ORIGIN", "http://localhost:5173").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[origin],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return response
+
+
 @app.get("/")
 def health():
-    return {"name": "BriefReady API", "status": "running", "version": "0.2.0"}
+    return {"name": "BriefReady API", "status": "running", "version": "0.3.0"}
+
+
+@app.get("/api/health")
+def api_health():
+    db_ok = True
+    try:
+        list_projects()
+    except Exception:
+        db_ok = False
+    ai_configured = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    return {
+        "status": "ok" if db_ok else "degraded",
+        "version": "0.3.0",
+        "database": "connected" if db_ok else "error",
+        "ai_provider": "GEMINI_AI" if ai_configured else "DEMO_RULES",
+        "ai_configured": ai_configured,
+    }
 
 
 @app.post("/api/analyze", response_model=AnalysisResult)

@@ -183,4 +183,27 @@ def analyze_request(text):
     raw["requirements"] = cleaned
     raw["source_sentences"] = sentences
     raw["mode"] = mode
+
+    total = len(cleaned)
+    confirmed_n = sum(1 for r in cleaned if r["classification"] == "CONFIRMED")
+    unclear_n = sum(1 for r in cleaned if r["classification"] == "UNCLEAR")
+    missing_n = sum(1 for r in cleaned if r["classification"] == "MISSING")
+    verified_n = sum(1 for r in cleaned if r["evidence_status"] == "VERIFIED")
+    contradictions_n = len(raw.get("possible_contradictions", []))
+    non_missing = confirmed_n + unclear_n
+    completeness = round((confirmed_n / total) * 100) if total else 0
+    evidence_coverage = round((verified_n / non_missing) * 100) if non_missing else 0
+    penalty = (unclear_n * 8) + (missing_n * 10) + (contradictions_n * 15)
+    overall = max(0, min(100, round((completeness * 0.6 + evidence_coverage * 0.4) - (penalty * 0.25))))
+    raw["integrity"] = {
+        "overall_score": overall,
+        "completeness_pct": completeness,
+        "evidence_coverage_pct": evidence_coverage,
+        "confirmed_count": confirmed_n,
+        "unclear_count": unclear_n,
+        "missing_count": missing_n,
+        "contradiction_count": contradictions_n,
+        "verified_evidence_count": verified_n,
+        "methodology": "Deterministic heuristic combining confirmed ratio (60%), verified evidence coverage (40%), and penalties for unclear/missing/conflicting items. Not a predictive project-success metric."
+    }
     return AnalysisResult.model_validate(raw).model_dump()

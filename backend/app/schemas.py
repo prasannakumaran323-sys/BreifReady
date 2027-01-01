@@ -35,6 +35,7 @@ class AnalysisResult(BaseModel):
     project_risks: list[dict]
     source_sentences: list[dict]
     mode: str
+    integrity: dict | None = None
 
 class AnswerRequest(BaseModel):
     question_id: str
